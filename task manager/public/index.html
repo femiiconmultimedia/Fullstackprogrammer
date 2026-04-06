@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager | Personal Productivity App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .app-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .app-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .app-header p {
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        /* Add Task Form */
+        .add-task-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        input, textarea, select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Task List */
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .task-item:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+
+        .task-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .task-title {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .task-title.completed {
+            text-decoration: line-through;
+            color: #a0aec0;
+        }
+
+        .priority-badge {
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .priority-high {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .priority-medium {
+            background: #feebc8;
+            color: #dd6b20;
+        }
+
+        .priority-low {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        .task-description {
+            margin-left: 35px;
+            margin-bottom: 10px;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .task-actions {
+            margin-left: 35px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .edit-btn {
+            color: #4299e1;
+        }
+
+        .edit-btn:hover {
+            background: #ebf8ff;
+        }
+
+        .delete-btn {
+            color: #e53e3e;
+        }
+
+        .delete-btn:hover {
+            background: #fff5f5;
+        }
+
+        /* Stats */
+        .stats {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats-info {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #a0aec0;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .task-header {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-header">
+            <h1>✅ Task Manager</h1>
+            <p>Stay organized and productive</p>
+        </div>
+
+        <div class="main-card">
+            <!-- Add Task Form -->
+            <div class="add-task-form">
+                <div class="form-row">
+                    <input type="text" id="taskTitle" placeholder="Task title *" style="grid-column: span 2;">
+                    <select id="taskPriority">
+                        <option value="low">🟢 Low Priority</option>
+                        <option value="medium" selected>🟡 Medium Priority</option>
+                        <option value="high">🔴 High Priority</option>
+                    </select>
+                </div>
+                <textarea id="taskDescription" placeholder="Description (optional)"></textarea>
+                <div style="margin-top: 10px;">
+                    <button class="btn btn-primary" onclick="addTask()">➕ Add Task</button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterTasks('all')">📋 All Tasks</button>
+                <button class="filter-btn" onclick="filterTasks('active')">🔄 Active</button>
+                <button class="filter-btn" onclick="filterTasks('completed')">✅ Completed</button>
+                <button class="btn-danger" style="margin-left: auto;" onclick="clearCompleted()">🗑️ Clear Completed</button>
+            </div>
+
+            <!-- Task List -->
+            <ul id="taskList" class="task-list">
+                <div class="empty-state">Loading tasks...</div>
+            </ul>
+
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stats-info" id="statsInfo">Loading...</div>
+                <button class="btn btn-secondary" onclick="refreshTasks()">🔄 Refresh</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3>✏️ Edit Task</h3>
+            <input type="text" id="editTaskId" hidden>
+            <input type="text" id="editTitle" placeholder="Title" style="width: 100%; margin-bottom: 10px;">
+            <textarea id="editDescription" placeholder="Description" style="width: 100%; margin-bottom: 10px;"></textarea>
+            <select id="editPriority" style="width: 100%; margin-bottom: 10px;">
+                <option value="low">Low Priority</option>
+                <option value="medium">Medium Priority</option>
+                <option value="high">High Priority</option>
+            </select>
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="updateTask()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFilter = 'all';
+        let tasks = [];
+
+        // Load tasks on page load
+        window.onload = () => {
+            loadTasks();
+        };
+
+        // Fetch tasks from API
+        async function loadTasks() {
+            try {
+                const url = currentFilter === 'all' ? '/api/tasks' : `/api/tasks?filter=${currentFilter}`;
+                const response = await fetch(url);
+                tasks = await response.json();
+                renderTasks();
+                updateStats();
+            } catch (error) {
+                console.error('Error loading tasks:', error);
+                document.getElementById('taskList').innerHTML = '<div class="empty-state">❌ Error loading tasks. Make sure the server is running.</div>';
+            }
+        }
+
+        // Render tasks to DOM
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            
+            if (tasks.length === 0) {
+                taskList.innerHTML = '<div class="empty-state">🎉 No tasks here! Add a new task to get started.</div>';
+                return;
+            }
+
+            taskList.innerHTML = tasks.map(task => `
+                <li class="task-item" onclick="openTaskDetails(${task.id})">
+                    <div class="task-header">
+                        <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} 
+                               onclick="toggleComplete(event, ${task.id}, ${!task.completed})">
+                        <span class="task-title ${task.completed ? 'completed' : ''}">${escapeHtml(task.title)}</span>
+                        <span class="priority-badge priority-${task.priority}">
+                            ${task.priority === 'high' ? '🔴 High' : task.priority === 'medium' ? '🟡 Medium' : '🟢 Low'}
+                        </span>
+                    </div>
+                    ${task.description ? `<div class="task-description">📝 ${escapeHtml(task.description)}</div>` : ''}
+                    <div class="task-actions" onclick="event.stopPropagation()">
+                        <button class="action-btn edit-btn" onclick="openEditModal(${task.id})">✏️ Edit</button>
+                        <button class="action-btn delete-btn" onclick="deleteTask(${task.id})">🗑️ Delete</button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        // Helper function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Update statistics
+        function updateStats() {
+            fetch('/api/tasks')
+                .then(res => res.json())
+                .then(allTasks => {
+                    const total = allTasks.length;
+                    const completed = allTasks.filter(t => t.completed === 1).length;
+                    const active = total - completed;
+                    document.getElementById('statsInfo').innerHTML = 
+                        `📊 Total: ${total} | ✅ Completed: ${completed} | 🔄 Active: ${active}`;
+                });
+        }
+
+        // Add new task
+        async function addTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            if (!title) {
+                alert('Please enter a task title');
+                return;
+            }
+
+            const description = document.getElementById('taskDescription').value;
+            const priority = document.getElementById('taskPriority').value;
+
+            try {
+                const response = await fetch('/api/tasks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description, priority })
+                });
+
+                if (response.ok) {
+                    // Clear form
+                    document.getElementById('taskTitle').value = '';
+                    document.getElementById('taskDescription').value = '';
+                    document.getElementById('taskPriority').value = 'medium';
+                    
+                    // Reload tasks
+                    await loadTasks();
+                } else {
+                    alert('Error adding task');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error adding task');
+            }
+        }
+
+        // Toggle task completion
+        async function toggleComplete(event, id, completed) {
+            event.stopPropagation();
+            try {
+                await fetch(`/api/tasks/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ completed: completed ? 1 : 0 })
+                });
+                await loadTasks();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Delete task
+        async function deleteTask(id) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                try {
+                    await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+                    await loadTasks();
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error deleting task');
+                }
+            }
+        }
+
+        // Clear all completed tasks
+        async function clearCompleted() {
+            if (confirm('Delete ALL completed tasks?')) {
+                try {
+                    await fetch('/api/tasks/completed/all', { method: 'DELETE' });
+                    await loadTasks();
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error clearing completed tasks');
+                }
+            }
+        }
+
+        // Filter tasks
+        function filterTasks(filter) {
+            currentFilter = filter;
+            
+            // Update active button styles
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            loadTasks();
+        }
+
+        // Refresh tasks
+        function refreshTasks() {
+            loadTasks();
+        }
+
+        // Open edit modal
+        function openEditModal(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                document.getElementById('editTaskId').value = task.id;
+                document.getElementById('editTitle').value = task.title;
+                document.getElementById('editDescription').value = task.description || '';
+                document.getElementById('editPriority').value = task.priority;
+                document.getElementById('editModal').style.display = 'flex';
+            }
+        }
+
+        // Update task
+        async function updateTask() {
+            const id = document.getElementById('editTaskId').value;
+            const title = document.getElementById('editTitle').value.trim();
+            const description = document.getElementById('editDescription').value;
+            const priority = document.getElementById('editPriority').value;
+
+            if (!title) {
+                alert('Title is required');
+                return;
+            }
+
+            try {
+                await fetch(`/api/tasks/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description, priority })
+                });
+                closeModal();
+                await loadTasks();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error updating task');
+            }
+        }
+
+        // Open task details (can be expanded later)
+        function openTaskDetails(id) {
+            // You can add more detailed view here if needed
+            console.log('View task details:', id);
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
